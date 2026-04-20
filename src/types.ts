@@ -27,6 +27,10 @@ export type RouteEstimateStatus = 'disabled' | 'idle' | 'loading' | 'ready' | 'e
 
 export type AuthStatus = 'signed_out' | 'signing_in' | 'signed_in';
 
+export type StackSequenceKind = 'finish_active_first' | 'pickup_before_active_dropoff';
+
+export type StackStepKind = 'pickup' | 'dropoff';
+
 export interface GeoPoint {
   lat: number;
   lng: number;
@@ -72,6 +76,25 @@ export interface OfferRouteEstimate {
   fetchedAt?: number;
   reason: string;
   error?: string;
+}
+
+export interface StackPlanStep {
+  orderId: string;
+  platform: Platform;
+  kind: StackStepKind;
+  label: string;
+}
+
+export interface StackSuggestion {
+  candidateOrderId: string;
+  candidatePlatform: Platform;
+  detail: string;
+  handoffGapKm: number;
+  headline: string;
+  offRouteGapKm?: number;
+  sequenceKind: StackSequenceKind;
+  steps: StackPlanStep[];
+  totalDistanceKm: number;
 }
 
 export interface Order {

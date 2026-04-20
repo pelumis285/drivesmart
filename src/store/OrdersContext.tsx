@@ -10,6 +10,7 @@ import {
   Platform as DriverPlatform,
   ResolvedZone,
   RouteApiStatus,
+  StackSuggestion,
   ShiftTrackingStatus,
 } from '../types';
 import {
@@ -22,6 +23,7 @@ import {
 } from '../utils/scoring';
 import { extractRouteSignal } from '../utils/parser';
 import { fetchOfferRouteEstimate, isRoutesApiEnabled } from '../utils/routesApi';
+import { buildStackSuggestion } from '../utils/stackPlanner';
 import { findNearestZone, getZoneById } from '../utils/zoneCatalog';
 
 type Settings = {
@@ -74,10 +76,17 @@ type OrdersContextValue = {
   rankedOrders: Order[];
   bestOrder?: Order;
   activeOrder?: Order;
+  stackCandidate?: Order;
+  stackSuggestion?: StackSuggestion;
   currentZone?: ResolvedZone;
   deviceLocation?: GeoPoint;
   deviceZone?: ResolvedZone;
   availabilityOriginLabel: string;
+  navigationOrigin?: {
+    label: string;
+    point: GeoPoint;
+    zone?: ResolvedZone;
+  };
   locationStatus: LocationStatus;
   locationUpdatedAt?: number;
   locationError?: string;
@@ -349,6 +358,17 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const activeOrder = useMemo(() => orders.find((order) => order.isActive), [orders]);
   const bestOrder = rankedOrders[0];
+  const stackSuggestion = useMemo(
+    () => buildStackSuggestion(activeOrder, rankedOrders, deviceLocation),
+    [activeOrder, rankedOrders, deviceLocation]
+  );
+  const stackCandidate = useMemo(
+    () =>
+      stackSuggestion
+        ? orders.find((order) => order.id === stackSuggestion.candidateOrderId)
+        : undefined,
+    [orders, stackSuggestion]
+  );
 
   useEffect(() => {
     if (!isRoutesApiEnabled()) {
@@ -682,7 +702,7 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setLocationError(undefined);
 
       if (shiftTrackingStatus === 'running' || shiftTrackingStatus === 'starting') {
-        void stopShiftTracking();
+        stopShiftTracking().catch(() => undefined);
       }
     }
   };
@@ -731,10 +751,13 @@ export const OrdersProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         rankedOrders,
         bestOrder,
         activeOrder,
+        stackCandidate,
+        stackSuggestion,
         currentZone,
         deviceLocation,
         deviceZone,
         availabilityOriginLabel,
+        navigationOrigin: pickupOrigin,
         locationStatus,
         locationUpdatedAt,
         locationError,

@@ -53,6 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (input: LoginInput) => {
     setAuthStatus('signing_in');
     setAuthError(undefined);
+    const normalizedEmail = input.email.trim().toLowerCase();
 
     try {
       const payload = (await roundtripJson(`${backendBaseUrl}/auth/login`, {
@@ -61,7 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: input.email.trim().toLowerCase(),
+          email: normalizedEmail,
           password: input.password,
         }),
       })) as LoginResponse;

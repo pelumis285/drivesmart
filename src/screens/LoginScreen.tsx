@@ -1,71 +1,169 @@
 import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScreenHero } from '../components/ScreenHero';
 import { useAuth } from '../store/AuthContext';
 
 export default function LoginScreen() {
   const { authError, authStatus, backendBaseUrl, login } = useAuth();
-  const [email, setEmail] = useState('driver@example.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const isSigningIn = authStatus === 'signing_in';
+
+  const handleLogin = async () => {
+    try {
+      await login({ email, password });
+    } catch {
+      // AuthContext already exposes the failure state for the UI.
+    }
+  };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 20, gap: 14 }}>
-      <View>
-        <Text style={{ fontSize: 28, fontWeight: '700' }}>DriveSmart</Text>
-        <Text style={{ marginTop: 6 }}>
-          Sign in as a driver to unlock route scoring, background shift tracking, and live proxy
-          calls.
-        </Text>
-      </View>
+    <View style={styles.screen}>
+      <ScreenHero
+        copy="Sign in to unlock route scoring, background shift tracking, live pickup estimates, and the ranked order dashboard."
+        eyebrow="Route-aware driver assistant"
+        pills={[
+          {
+            label: 'Backend',
+            tone: 'mist',
+            value: backendBaseUrl,
+          },
+          {
+            label: 'Routes mode',
+            tone: 'amber',
+            value: 'Secure proxy',
+          },
+        ]}
+        title="DriveSmart"
+      />
 
-      <View style={{ borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 }}>
-        <Text style={{ fontSize: 18, fontWeight: '600' }}>Driver Sign-In</Text>
-        <Text style={{ color: '#555' }}>Backend: {backendBaseUrl}</Text>
+      <View style={styles.formCard}>
+        <View style={styles.formHeader}>
+          <Text style={styles.formTitle}>Driver sign-in</Text>
+          <Text style={styles.formCopy}>
+            Use the driver email and password configured in `server/.env`.
+          </Text>
+        </View>
 
-        <View>
-          <Text>Email</Text>
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>Email</Text>
           <TextInput
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
-            value={email}
             onChangeText={setEmail}
-            style={{ marginTop: 8, borderWidth: 1, borderRadius: 8, padding: 10 }}
+            placeholder="driver@yourdomain.com"
+            placeholderTextColor="#8A97A6"
+            style={styles.input}
+            value={email}
           />
         </View>
 
-        <View>
-          <Text>Password</Text>
+        <View style={styles.fieldGroup}>
+          <Text style={styles.fieldLabel}>Password</Text>
           <TextInput
-            secureTextEntry
-            value={password}
             onChangeText={setPassword}
-            style={{ marginTop: 8, borderWidth: 1, borderRadius: 8, padding: 10 }}
+            placeholder="Enter your driver password"
+            placeholderTextColor="#8A97A6"
+            secureTextEntry
+            style={styles.input}
+            value={password}
           />
         </View>
 
         <Pressable
-          onPress={() => {
-            void login({ email, password });
-          }}
-          style={{
-            marginTop: 4,
-            borderRadius: 10,
-            backgroundColor: '#111',
-            paddingVertical: 12,
-            alignItems: 'center',
-          }}
+          onPress={handleLogin}
+          style={[styles.primaryButton, isSigningIn && styles.buttonDisabled]}
         >
-          <Text style={{ color: '#fff', fontWeight: '600' }}>
-            {authStatus === 'signing_in' ? 'Signing In...' : 'Sign In'}
-          </Text>
+          <Text style={styles.primaryButtonText}>{isSigningIn ? 'Signing In...' : 'Sign In'}</Text>
         </Pressable>
 
-        {authError ? <Text style={{ color: '#8a1f1f' }}>{authError}</Text> : null}
-        <Text style={{ color: '#555' }}>
-          This starter uses a backend-issued driver session. Set the bootstrap driver credentials in
-          `server/.env` before testing.
+        {authError ? <Text style={styles.errorText}>{authError}</Text> : null}
+        <Text style={styles.footerCopy}>
+          This mobile app stays on proxy mode, so the Google Routes key remains on the backend.
         </Text>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  buttonDisabled: {
+    opacity: 0.65,
+  },
+  errorText: {
+    color: '#932D2D',
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  fieldGroup: {
+    gap: 8,
+  },
+  fieldLabel: {
+    color: '#283443',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  footerCopy: {
+    color: '#657486',
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  formCard: {
+    backgroundColor: '#FFFEFB',
+    borderColor: '#DCE4EB',
+    borderRadius: 28,
+    borderWidth: 1,
+    gap: 16,
+    padding: 20,
+    shadowColor: '#102638',
+    shadowOffset: {
+      height: 10,
+      width: 0,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+  },
+  formCopy: {
+    color: '#5F6F81',
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  formHeader: {
+    gap: 4,
+  },
+  formTitle: {
+    color: '#16212E',
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  input: {
+    backgroundColor: '#F5F7FA',
+    borderColor: '#D6DEE7',
+    borderRadius: 15,
+    borderWidth: 1,
+    color: '#16212E',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  primaryButton: {
+    alignItems: 'center',
+    backgroundColor: '#153E5D',
+    borderRadius: 15,
+    justifyContent: 'center',
+    minHeight: 50,
+    paddingHorizontal: 14,
+  },
+  primaryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  screen: {
+    backgroundColor: '#EEF1F5',
+    flex: 1,
+    gap: 18,
+    justifyContent: 'center',
+    padding: 20,
+  },
+});

@@ -308,6 +308,13 @@ function normalizeOptions(value) {
 }
 
 async function computeRoute(origin, destination, options) {
+  if (pointsMatch(origin, destination)) {
+    return {
+      distanceMeters: 0,
+      durationSeconds: 0,
+    };
+  }
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), config.timeoutMs);
 
@@ -381,6 +388,14 @@ function buildWaypoint(point) {
       },
     },
   };
+}
+
+function pointsMatch(left, right) {
+  const epsilon = 1e-6;
+  return (
+    Math.abs(Number(left?.lat) - Number(right?.lat)) <= epsilon &&
+    Math.abs(Number(left?.lng) - Number(right?.lng)) <= epsilon
+  );
 }
 
 function summarizeGoogleRoutesError(status, rawText) {

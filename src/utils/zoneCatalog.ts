@@ -174,6 +174,10 @@ export const resolveZone = (text?: string): ResolvedZone | undefined => {
 
   if (!bestMatch || bestMatch.score < 58) return undefined;
 
-  const { aliases: _aliases, ...resolved } = bestMatch.zone;
-  return resolved;
+  return {
+    id: bestMatch.zone.id,
+    label: bestMatch.zone.label,
+    corridor: bestMatch.zone.corridor,
+    point: bestMatch.zone.point,
+  };
 };
